@@ -6,6 +6,7 @@ use App\Models\Category;
 use App\Models\JobType;
 use App\Models\User;
 use App\Models\Job;
+use App\Models\JobApplication;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
@@ -274,4 +275,24 @@ class AccountController extends Controller
         session()->flash('success','Công việc đã được xóa thành công');
         return response()->json(['status'=>true]);
     }
-}
+    public function myJobApplications(Request $request)
+    {
+        $jobApplications = JobApplication::where('user_id',Auth::user()->id)
+        ->with(["job","job.jobType"])->paginate(10);
+        
+        return view("front.account.job.my-job-application",["jobApplications"=>$jobApplications]);
+    }
+    public function removeJobs(Request $request)
+    {
+        $jobApplications=JobApplication::where(['id'=>$request->id,"user_id"=>Auth::user()->id])
+        ->first();
+        if($jobApplications==null){
+            session()->flash("error","Công việc ứng tuyển ko tìm thấy");
+            return response()->json(["status"=>false]);
+        }
+        JobApplication::find($request->id)->delete();
+        session()->flash("success","Xóa công việc ứng tuyển thành công");
+         return response()->json(["status"=>true]);
+    }
+    }
+    
